@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QAT Strength Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>globalThis.tailwind=globalThis.tailwind||{};tailwind.config={theme:{extend:{colors:{present:'#0D6846','present-container':'#D7F3E6','on-present-container':'#06472F',leave:'#A23F0F','leave-container':'#FFEDE7','on-leave-container':'#6C2400','light-primary':'#004954','light-primary-container':'#0F6270','light-surface':'#F6FAFB','light-surface-container':'#EAEFF0','light-surface-container-low':'#F0F4F5','light-on-surface':'#181C1D','light-on-surface-variant':'#3F484B','light-outline-variant':'#BFC8CB','light-inverse-surface':'#2C3132','light-inverse-on-surface':'#EDF1F2','light-inverse-primary':'#8DD1E1'},fontFamily:{display:['"Space Grotesk"','sans-serif'],body:['"Geist"','sans-serif'],mono:['"Geist Mono"','monospace']}}}};</script>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+<style type="text/tailwindcss">
+:root{--o:#BFC8CB}
+@layer base{
+body{@apply bg-light-surface text-light-on-surface font-body text-[13px] antialiased}
+h1{@apply font-display text-xl md:text-2xl font-bold tracking-tight m-0}
+h2,h3{@apply font-display text-lg font-semibold m-0}
+a{@apply text-light-primary hover:underline}
+:focus-visible{@apply outline outline-2 outline-light-primary outline-offset-1}
+}
+@layer components{
+button{@apply cursor-pointer inline-flex items-center gap-1 border border-light-outline-variant bg-white rounded px-3 py-1.5 font-semibold transition-colors duration-100 hover:bg-light-surface-container-low}
+button.pri{@apply bg-light-primary border-light-primary text-white hover:bg-light-primary-container}
+button.chip{@apply rounded-sm px-2 py-1}
+button.chip.on{@apply bg-light-primary border-light-primary text-white}
+button.pill{@apply rounded-sm px-1.5 py-0.5 text-[11px] font-mono}
+button.pill.d{@apply bg-present-container border-present text-on-present-container}
+input,select{@apply border border-light-outline-variant rounded bg-white px-2 py-1.5 text-[13px] max-w-full focus:border-light-primary focus:ring-1 focus:ring-light-primary}
+input[type=checkbox]{@apply p-0 rounded-sm text-present focus:ring-present}
+label{@apply grid gap-1 text-xs font-semibold text-light-on-surface-variant}
+label.row{@apply flex text-light-on-surface}
+.top{@apply sticky top-0 z-20 bg-white border-b border-light-outline-variant px-4 md:px-6 py-4 flex flex-wrap items-center justify-between gap-4}
+.row{@apply flex flex-wrap items-center gap-2}
+main{@apply max-w-7xl mx-auto p-4 md:p-6 grid gap-8}
+.kpis{@apply grid grid-cols-1 md:grid-cols-3 gap-4}
+.k{@apply rounded border border-light-outline-variant bg-white p-6 flex flex-col justify-between gap-4}
+.k b{@apply font-display text-3xl md:text-5xl font-bold tabular-nums leading-none}
+.kh{@apply flex items-center justify-between font-semibold text-light-on-surface-variant}
+.cols{@apply grid grid-cols-1 lg:grid-cols-2 gap-6 items-start}
+.col{@apply rounded border border-light-outline-variant bg-light-surface-container-low grid gap-2 p-3}
+.col h3{@apply flex items-center justify-between p-1}
+.lst{@apply grid gap-2}
+.card{@apply rounded border border-light-outline-variant bg-white p-3 flex flex-wrap items-center justify-between gap-3 hover:border-light-primary transition-colors duration-100}
+.n{@apply font-semibold text-[15px]}
+.mut{@apply text-xs text-light-on-surface-variant}
+.tag{@apply font-mono text-xs bg-light-surface-container text-light-on-surface-variant rounded-sm px-1.5}
+.b{@apply inline-block font-mono text-xs rounded-sm px-2 py-1}
+.ok{@apply bg-present-container text-on-present-container}
+.lv{@apply bg-leave-container text-on-leave-container}
+.live{@apply font-mono text-xs rounded-sm px-2 py-0.5 bg-present-container text-on-present-container}
+.logo{@apply w-9 h-9 rounded bg-light-primary text-white flex items-center justify-center shrink-0}
+.material-symbols-outlined{@apply inline-block w-[1em] h-[1em] leading-none overflow-hidden whitespace-nowrap align-middle text-[18px]}
+dialog{@apply rounded border border-light-outline-variant bg-white text-light-on-surface p-0 w-[min(96vw,35rem)] max-h-[92vh]}
+dialog[open]{@apply flex flex-col}
+dialog.so{@apply m-0 ml-auto h-full max-h-none rounded-none border-y-0 border-r-0}
+dialog.big{width:min(100vw,72rem)}
+dialog.pw{width:min(100vw,48rem)}
+dialog form{@apply flex flex-col min-h-0}
+.dh{@apply flex items-center justify-between gap-2 px-4 md:px-6 py-4 border-b border-light-outline-variant}
+.db{@apply p-4 md:p-6 overflow-auto grid gap-4 content-start}
+.g{@apply grid grid-cols-1 sm:grid-cols-2 gap-4}
+.w{@apply col-span-full}
+table{@apply w-full border-collapse text-[13px]}
+th,td{@apply px-3 py-2.5 text-left whitespace-nowrap align-top border-b border-light-outline-variant}
+th{@apply bg-light-surface-container font-semibold text-light-on-surface-variant}
+.tw{@apply overflow-auto rounded border border-light-outline-variant}
+.s{position:sticky;left:0;box-shadow:2px 0 6px -2px rgba(0,0,0,.08)}
+th.s{@apply bg-light-surface-container}
+td.s{@apply bg-white}
+#toast{@apply fixed bottom-6 right-6 z-30 rounded bg-light-inverse-surface text-light-inverse-on-surface px-4 py-2 flex items-center gap-4 shadow-lg}
+#toast button{@apply border-0 bg-transparent p-0 text-light-inverse-primary underline hover:bg-transparent}
+}
+dialog::backdrop{background:rgba(24,28,29,.45)}
+[hidden]{display:none!important}
+</style></head>
+<body>
+<div id="login" class="min-h-screen flex items-center justify-center p-4"><form id="lf" class="w-full max-w-sm rounded border border-light-outline-variant bg-white p-6 grid gap-4"><div class="row" style="flex-wrap:nowrap"><span class="logo"><span class="material-symbols-outlined">shield_person</span></span><div><h1>QAT Strength Dashboard</h1><div class="mut">Sign in to continue</div></div></div><label>Email<input id="l-em" type="email" autocomplete="username" required></label><label>Password<input id="l-pw" type="password" autocomplete="current-password" required></label><div id="le" class="text-xs text-leave" role="alert"></div><button class="pri justify-center">Sign in</button></form></div>
+<div id="app" hidden>
+<header class="top"><div class="row" style="flex-wrap:nowrap"><span class="logo"><span class="material-symbols-outlined">shield_person</span></span><div><div class="row"><h1>QAT Strength Dashboard</h1><span class="live">LIVE</span></div><div class="mut">Personnel nominal roll</div></div></div>
+<div class="row"><input id="bs" type="search" placeholder="Search name, force no, unit…" aria-label="Search personnel">
+<button data-act="open" data-d="pd"><span class="material-symbols-outlined">calendar_month</span>Leave Planner <span id="hpc" class="tag">0</span></button>
+<button class="pri" data-act="open" data-d="dd"><span class="material-symbols-outlined">badge</span>All Persons Details</button><button data-act="logout"><span class="material-symbols-outlined">logout</span>Log out</button></div></header>
+<main>
+<section class="kpis">
+<div class="k border-light-primary cursor-pointer hover:bg-light-surface-container-low" data-act="open" data-d="dd"><div class="kh text-light-primary"><span>Total Strength</span><span class="material-symbols-outlined">groups</span></div><div class="flex items-end justify-between gap-2"><b id="kt">38</b><span class="text-light-primary font-semibold inline-flex items-center gap-1">View all details<span class="material-symbols-outlined">arrow_forward</span></span></div></div>
+<div class="k"><div class="kh"><span>Present Strength</span><span class="b ok"><span class="material-symbols-outlined">person_check</span></span></div><div class="flex items-end justify-between gap-2"><b id="kp" class="text-present">38</b><span class="b ok" id="kpp"></span></div></div>
+<div class="k"><div class="kh"><span>On Leave</span><span class="b lv"><span class="material-symbols-outlined">event_busy</span></span></div><div class="flex items-end justify-between gap-2"><b id="kl" class="text-leave">0</b><span class="b lv" id="klp"></span></div></div>
+</section>
+<section class="lst">
+<div class="row" style="justify-content:space-between"><div><h2>Live Attendance Board</h2><div class="mut">Sorted by rank and seniority. Tap a button to update status.</div></div>
+<div class="row" id="chips"></div><button data-act="allp">Mark all present</button></div>
+<div class="cols">
+<div class="col"><h3><span>Present</span><span class="b ok" id="cp">0</span></h3><div class="lst" id="pl"></div></div>
+<div class="col"><h3><span>On Leave</span><span class="b lv" id="cl">0</span></h3><div class="lst" id="ll"></div></div>
+</div></section></main></div>
+
+<dialog id="dd" class="big so"><div class="dh"><h2>All Personnel Details</h2><button data-act="close" data-d="dd" aria-label="Close">✕</button></div>
+<div class="db"><div class="row"><span id="tabs" class="row"></span>
+<select id="di" aria-label="Specialty"><option value="all">All specialties</option><option>Writer</option><option>Drone Operator</option><option>HHTI</option><option value="none">Unassigned</option></select>
+<input id="ds" type="search" placeholder="Search force no, name, unit…"></div>
+<div class="tw"><table><thead><tr><th>SL / Force No.</th><th class="s">Rank &amp; Name</th><th>Specialty</th><th>Unit / Mobile</th><th>Arms / Butt / Body</th><th>Induction / Age</th><th>Status</th><th>AME / JDPT / ARCF</th></tr></thead><tbody id="tb"></tbody></table></div></div></dialog>
+
+<dialog id="ed"><form id="ef"><div class="dh"><h2>Update personnel details</h2><button type="button" data-act="close" data-d="ed" aria-label="Close">✕</button></div>
+<div class="db"><input type="hidden" id="e-sl"><div class="g">
+<label class="w">Full name<input id="e-name"></label>
+<label>Force no.<input id="e-force"></label><label>Rank<input id="e-rank" placeholder="e.g. SI/GD"></label>
+<label>Unit<input id="e-unit" placeholder="75 BN / 79 BN"></label><label>Mobile no.<input id="e-mob" inputmode="tel"></label>
+<label>Arms<input id="e-arms"></label><label>Butt no.<input id="e-butt"></label>
+<label>Body no.<input id="e-body"></label><label>Specialty<input id="e-int" placeholder="Writer, Drone Operator, HHTI"></label>
+<div class="w row"><label class="row"><input type="checkbox" id="e-ame">AME</label><label class="row"><input type="checkbox" id="e-jdpt1">JDPT Ph-1</label><label class="row"><input type="checkbox" id="e-jdpt2">JDPT Ph-2</label><label class="row"><input type="checkbox" id="e-arcf">ARCF</label></div>
+<div class="w row"><button type="button" data-act="preset" data-v="Writer">Writer</button><button type="button" data-act="preset" data-v="Drone Operator">Drone Operator</button><button type="button" data-act="preset" data-v="HHTI">HHTI</button><button type="button" data-act="preset" data-v="">Clear</button></div>
+</div></div>
+<div class="dh" style="border:0;border-top:1px solid var(--o);justify-content:flex-end"><button type="button" data-act="close" data-d="ed">Cancel</button><button class="pri">Save details</button></div></form></dialog>
+
+<dialog id="pd" class="so pw"><div class="dh"><h2>Leave Planner</h2><button data-act="close" data-d="pd" aria-label="Close">✕</button></div>
+<div class="db">
+<div class="card" style="display:grid"><div class="row" style="justify-content:space-between"><b>Check present strength by date</b><input id="p-chk" type="date" aria-label="Date"></div>
+<div class="row"><span class="b ok">Present <b id="c-pr"></b></span><span class="b lv">Planned leave <b id="c-lv"></b></span></div><div class="mut" id="c-nm"></div></div>
+<form id="pf" class="g"><b class="w">Schedule new leave</b><span class="w mut">Status changes to On Leave on the from date and back to Present after the to date, automatically. If someone returns early, tap Mark present.</span>
+<label class="w">Personnel<select id="p-sl" required></select></label>
+<label>Leave type<select id="p-type"><option>EL (Earned Leave)</option><option>CL (Casual Leave)</option><option>Medical Leave</option><option>Course / Duty</option><option>Other</option></select></label>
+<label>Remarks (optional)<input id="p-note"></label>
+<label>From date<input id="p-from" type="date" required></label><label>To date<input id="p-to" type="date" required></label>
+<span class="w mut" id="p-imp">Select dates to preview present strength</span>
+<button class="pri w">Schedule leave</button></form>
+<b>Scheduled leave</b><div class="lst" id="plist"></div></div></dialog>
+
+<div id="toast" role="status" hidden><span id="tm"></span><button data-act="undo" id="tu">Undo</button></div>
+
+<!-- Firebase: sign-in and live data -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+(()=>{
+const CFG={apiKey:'AIzaSyCeEvwgy2mf8FaB9xxxCfqDf1ItDi5HrzQ',authDomain:'qat-database.firebaseapp.com',databaseURL:'https://qat-database-default-rtdb.firebaseio.com',projectId:'qat-database',storageBucket:'qat-database.firebasestorage.app',messagingSenderId:'603431002241',appId:'1:603431002241:web:107ff766a57495edcbad80'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=d=>d?d.split('-').reverse().join('/'):'';
+const hm=()=>{const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')};
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const rp=r=>{r=(r||'').trim().toUpperCase();if(!r)return 99;if(r==='AC'||r.startsWith('AC/'))return 1;if(r.startsWith('INSP'))return 2;if(r.startsWith('ASI'))return 4;if(r.startsWith('SI'))return 3;if(r.startsWith('HC'))return 5;if(r.startsWith('CT'))return 6;return 50};
+const sort=l=>[...l].sort((a,b)=>rp(a.rank)-rp(b.rank)||(a.forceNo&&b.forceNo?a.forceNo.localeCompare(b.forceNo,undefined,{numeric:true}):a.forceNo?-1:b.forceNo?1:0)||a.sl-b.sl);
+const norm=p=>({interest:'',checkIn:'',status:'present',ame:false,jdpt1:false,jdpt2:false,arcf:false,auto:'',skip:'',...p,sl:+p.sl});
+const cat=p=>!p.name?'Pending':(p.unit||'Attached');
+const nm=(p,i)=>p.name||(rp(p.rank)===2?'Inspector (details pending)':'Slot #'+(i||p.sl)+' (details pending)');
+const match=(p,s)=>!s||[p.sl,p.name,p.forceNo,p.rank,p.unit,p.mob,p.interest,cat(p)].some(v=>String(v||'').toLowerCase().includes(s.toLowerCase()));
+
+let roster=[],plans=[],ts=0,db=null,loaded=false,team='All',q='',dst='all',dint='all',dq='',last=null,timer=null;
+const get=sl=>roster.find(p=>p.sl===sl);
+const act=sl=>{const d=today();return plans.find(x=>x.sl===sl&&x.from<=d&&d<=x.to)};
+function arrive(p){p.status='present';p.checkIn=hm();const a=act(p.sl);if(a)p.skip=a.id;p.auto=''}
+function applyPlans(){const d=today();let ch=false;
+roster.forEach(p=>{const a=act(p.sl);
+if(a&&p.skip!==a.id&&p.status==='present'){p.status='leave';p.checkIn='';p.auto=a.id;ch=true}
+else if(!a&&p.auto){if(p.status==='leave'){p.status='present';p.checkIn=hm()}p.auto='';ch=true}
+if(p.skip&&!(a&&a.id===p.skip)){p.skip='';ch=true}});return ch}
+const local=()=>{};
+function save(){if(!loaded)return;applyPlans();roster=sort(roster);ts=Date.now();local();if(db)db.set({roster,leavePlans:plans,updatedAt:ts}).catch(e=>console.error('Sync error',e));render()}
+function toast(m,undo){$('tm').textContent=m;$('tu').hidden=!undo;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,4000)}
+const open=d=>d.showModal?d.showModal():d.setAttribute('open','');
+const shut=d=>d.close?d.close():d.removeAttribute('open');
+
+function card(p,i){const pr=p.status==='present',pn=plans.find(x=>x.sl===p.sl);
+const meta=[p.rank||'—',p.unit||(p.name?'Attached':'—'),pr?(p.checkIn?'In '+p.checkIn:''):'On leave',pn?'Planned '+fmt(pn.from)+' to '+fmt(pn.to):''].filter(Boolean).join(' · ');
+return `<article class="card"><div><div class="row"><span class="tag">#${String(i).padStart(2,'0')}</span><span class="n${p.name?'':' mut'}">${esc(nm(p,i))}</span><span class="tag">${esc(p.forceNo||'—')}</span>${p.interest?`<span class="tag">${esc(p.interest)}</span>`:''}</div><div class="mut">${esc(meta)}</div></div>
+<div class="row"><button data-act="edit" data-sl="${p.sl}">Edit</button><button class="${pr?'':'pri'}" data-act="tog" data-sl="${p.sl}"><span class="material-symbols-outlined">${pr?'logout':'check_circle'}</span>${pr?'Mark on leave':'Mark present'}</button></div></article>`}
+function board(){const t=roster.length,pa=roster.filter(p=>p.status==='present'),la=roster.filter(p=>p.status!=='present'),pc=t?Math.round(pa.length/t*100):0;
+$('kt').textContent=t;$('kp').textContent=pa.length;$('kl').textContent=la.length;$('kpp').textContent=pc+'% on duty';$('klp').textContent=(100-pc)+'% away';
+const f=p=>(team==='All'||cat(p)===team)&&match(p,q),fp=pa.filter(f),fl=la.filter(f);
+$('cp').textContent=fp.length;$('cl').textContent=fl.length;
+$('pl').innerHTML=fp.map((p,i)=>card(p,i+1)).join('')||'<p class="mut">No one matches this filter.</p>';
+$('ll').innerHTML=fl.map((p,i)=>card(p,i+1)).join('')||'<p class="mut">No one is on leave.</p>';
+$('chips').innerHTML=['All','75 BN','79 BN','Attached','Pending'].map(v=>`<button class="chip${v===team?' on':''}" data-act="chip" data-v="${v}">${v}</button>`).join('')}
+function drawer(){const t=roster.length,np=roster.filter(p=>p.status==='present').length;
+$('tabs').innerHTML=[['all','All',t],['present','Present',np],['leave','On Leave',t-np]].map(a=>`<button class="chip${a[0]===dst?' on':''}" data-act="tab" data-v="${a[0]}">${a[1]} (${a[2]})</button>`).join('');
+const rows=roster.filter(p=>(dst==='all'||(dst==='present')===(p.status==='present'))&&(dint==='all'||(dint==='none'?!p.interest:p.interest.toLowerCase()===dint.toLowerCase()))&&match(p,dq));
+const pill=(p,f,l)=>`<button class="pill${p[f]?' d':''}" data-act="comp" data-sl="${p.sl}" data-f="${f}">${l}: ${p[f]?'✓':'×'}</button>`;
+$('tb').innerHTML=rows.map((p,i)=>{const pr=p.status==='present';return `<tr><td>#${String(i+1).padStart(2,'0')}<br><span class="mut">${esc(p.forceNo||'—')}</span></td>
+<td class="s"><b>${esc(p.rank||'—')}</b><br>${esc(nm(p,i+1))}</td><td>${esc(p.interest||'—')}</td>
+<td>${esc(p.unit||(p.name?'Attached':'—'))}<br>${p.mob?`<a href="tel:${esc(p.mob)}">${esc(p.mob)}</a>`:'—'}</td>
+<td>${p.arms?esc(p.arms)+' · B:'+esc(p.butt||'—')+' · '+esc(p.body||'—'):'—'}<br><span class="mut">Mag ${esc(p.mag||'—')} / Amns ${esc(p.amns||'—')}</span></td>
+<td>${esc(p.induction||'—')}<br><span class="mut">Age ${esc(p.age||'—')}</span></td>
+<td><span class="b ${pr?'ok':'lv'}">${pr?'Present':'On leave'}</span><br><button data-act="tog" data-sl="${p.sl}">${pr?'Mark on leave':'Mark present'}</button> <button data-act="edit" data-sl="${p.sl}">Edit</button></td>
+<td>${pill(p,'ame','AME')} ${pill(p,'arcf','ARCF')}<br>${pill(p,'jdpt1','JDPT1')} ${pill(p,'jdpt2','JDPT2')}</td></tr>`}).join('')||'<tr><td colspan="8">No personnel match the current filter.</td></tr>'}
+const onLeave=d=>[...new Set(plans.filter(x=>x.from<=d&&d<=x.to).map(x=>x.sl))];
+function prev(){const f=$('p-from').value,t=$('p-to').value,el=$('p-imp');if(!f||!t||t<f){el.textContent='Select dates to preview present strength';return}
+const s=new Set(onLeave(f));s.add(+$('p-sl').value);el.textContent='On '+fmt(f)+': present '+(roster.length-s.size)+'/'+roster.length}
+function planner(){$('hpc').textContent=plans.length;
+const sel=$('p-sl'),cur=sel.value;sel.innerHTML=roster.filter(p=>p.name).map(p=>`<option value="${p.sl}">${esc(p.rank)} ${esc(p.name)}</option>`).join('');if(cur)sel.value=cur;
+const ids=onLeave($('p-chk').value),t=roster.length;
+$('c-pr').textContent=(t-ids.length)+'/'+t;$('c-lv').textContent=ids.length;
+$('c-nm').textContent=ids.length?'On leave: '+ids.map(i=>nm(get(i))).join(', '):'All '+t+' personnel available on this date.';
+$('plist').innerHTML=[...plans].sort((a,b)=>a.from.localeCompare(b.from)).map(x=>{const p=get(x.sl);return `<div class="card"><div><div class="n">${esc(p?nm(p):'Unknown')}</div><div class="mut">${esc(x.type)} · ${fmt(x.from)} to ${fmt(x.to)}${x.note?' · '+esc(x.note):''}</div></div><button data-act="del" data-id="${esc(x.id)}">Remove</button></div>`}).join('')||'<p class="mut">No leave scheduled yet.</p>';prev()}
+function render(){board();drawer();planner()}
+
+function toggle(sl){const p=get(sl);if(!p)return;last={sl,s:p.status,c:p.checkIn,a:p.auto,k:p.skip};
+if(p.status==='present'){p.status='leave';p.checkIn='';p.auto=''}else arrive(p);
+save();toast(nm(p)+' marked '+(p.status==='present'?'present':'on leave')+' · Present: '+roster.filter(x=>x.status==='present').length,true)}
+const EF={name:'e-name',forceNo:'e-force',rank:'e-rank',unit:'e-unit',mob:'e-mob',arms:'e-arms',butt:'e-butt',body:'e-body',interest:'e-int'},CF=['ame','jdpt1','jdpt2','arcf'];
+function editOpen(sl){const p=get(sl);if(!p)return;$('e-sl').value=sl;for(const k in EF)$(EF[k]).value=p[k]||'';CF.forEach(f=>$('e-'+f).checked=!!p[f]);open($('ed'))}
+
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,sl=+t.dataset.sl;
+if(a==='tog')toggle(sl);
+else if(a==='comp'){const p=get(sl),f=t.dataset.f;p[f]=!p[f];save();toast(nm(p)+': '+f.toUpperCase()+' '+(p[f]?'done':'not done'))}
+else if(a==='edit')editOpen(sl);
+else if(a==='chip'){team=t.dataset.v;board()}
+else if(a==='tab'){dst=t.dataset.v;drawer()}
+else if(a==='open')open($(t.dataset.d));
+else if(a==='close')shut($(t.dataset.d));
+else if(a==='del'){plans=plans.filter(x=>x.id!==t.dataset.id);save();toast('Leave removed')}
+else if(a==='undo'&&last){const p=get(last.sl);p.status=last.s;p.checkIn=last.c;p.auto=last.a;p.skip=last.k;last=null;save();$('toast').hidden=true}
+else if(a==='allp'){roster.forEach(p=>{if(p.status!=='present')arrive(p)});save();toast('Everyone marked present')}
+else if(a==='logout'){if(window.firebase)firebase.auth().signOut()}
+else if(a==='preset')$('e-int').value=t.dataset.v});
+$('ef').addEventListener('submit',e=>{e.preventDefault();const p=get(+$('e-sl').value);if(!p)return;
+for(const k in EF)p[k]=$(EF[k]).value.trim();CF.forEach(f=>p[f]=$('e-'+f).checked);save();shut($('ed'));toast('Details saved')});
+$('pf').addEventListener('submit',e=>{e.preventDefault();const f=$('p-from').value,t=$('p-to').value;
+if(t<f){toast('To date is before from date');return}
+plans.push({id:Date.now().toString(36),sl:+$('p-sl').value,type:$('p-type').value,note:$('p-note').value.trim(),from:f,to:t});$('p-note').value='';save();toast('Leave scheduled')});
+$('bs').addEventListener('input',e=>{q=e.target.value.trim();board()});
+$('ds').addEventListener('input',e=>{dq=e.target.value.trim();drawer()});
+$('di').addEventListener('change',e=>{dint=e.target.value;drawer()});
+$('p-chk').addEventListener('change',planner);
+['p-from','p-to','p-sl'].forEach(id=>$(id).addEventListener('change',prev));
+$('p-chk').value=today();
+
+function start(){db=firebase.database().ref('qat_5a_dashboard');
+db.on('value',s=>{const v=s.val();
+if(!v||!v.roster){loaded=false;roster=[];plans=[];render();toast('No data found in the database. Import the roster JSON first.');return}
+if(loaded&&(v.updatedAt||0)<=ts)return;
+roster=sort(Object.values(v.roster).map(norm));plans=Object.values(v.leavePlans||{});ts=v.updatedAt||0;loaded=true;
+if(applyPlans())save();else render()},()=>toast('Access denied for this account.'))}
+function stop(){if(db){db.off();db=null}roster=[];plans=[];loaded=false;ts=0;last=null;document.querySelectorAll('dialog').forEach(shut);render()}
+if(!window.firebase)$('le').textContent='Could not load Firebase. Check your internet connection.';
+else{firebase.initializeApp(CFG);const auth=firebase.auth();
+$('lf').addEventListener('submit',e=>{e.preventDefault();$('le').textContent='';auth.signInWithEmailAndPassword($('l-em').value.trim(),$('l-pw').value).catch(()=>{$('le').textContent='Wrong email or password.'})});
+auth.onAuthStateChanged(u=>{if(u){$('login').hidden=true;$('app').hidden=false;start()}else{stop();$('app').hidden=true;$('login').hidden=false;$('l-pw').value=''}})}
+if(applyPlans())save();else render();
+setInterval(()=>{if(applyPlans())save()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&applyPlans())save()});
+})();
+</script>
+</body></html>
