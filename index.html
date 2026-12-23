@@ -295,6 +295,9 @@ let duty=newDuty(),targets=[],eqOpen=-1,dutyLoaded=false,repLoaded=false,roster=
 const get=sl=>roster.find(p=>p.sl===sl);
 const act=sl=>{const d=today();return plans.find(x=>x.sl===sl&&x.from<=d&&d<=x.to)};
 function arrive(p){p.status='present';p.checkIn=hm();const a=act(p.sl);if(a)p.skip=a.id;p.auto=''}
+// Jo jaldi wapas aa gaya (present mark ho chuka), uski purani leave kal tak band karo
+function endEarly(sl){const p=get(sl),a=act(sl);if(!p||!a||p.status!=='present'||p.skip!==a.id)return;const d=today();if(a.from<d)a.to=addD(d,-1);else plans=plans.filter(x=>x!==a);p.skip='';p.auto=''}
+const clash=(sl,f,t)=>{const x=plans.find(x=>x.sl===sl&&x.from<=t&&f<=x.to);return x?'Already has leave in these dates: '+x.type+' '+fmt(x.from)+' to '+fmt(x.to):''};
 function applyPlans(){const d=today();let ch=false;
 roster.forEach(p=>{const a=act(p.sl);
 if(a&&p.skip!==a.id&&p.status==='present'){p.status='leave';p.checkIn='';p.auto=a.id;ch=true}
@@ -456,7 +459,7 @@ for(const k in EF)p[k]=$(EF[k]).value.trim();CF.forEach(f=>p[f]=$('e-'+f).checke
 $('pf').addEventListener('submit',e=>{e.preventDefault();if(!can('lv')){NA();return}const f=$('p-from').value,t=$('p-to').value;
 if(t<f){toast('To date is before from date');return}
 const vi=violation(+$('p-sl').value,f,t);if(vi){toast('Not allowed: on '+fmt(vi.d)+' only '+vi.present+' would be present, target is '+vi.min+'.');return}
-if(ovl(+$('p-sl').value,f,t)){toast('Already has leave in these dates');return}plans.push({id:Date.now().toString(36),sl:+$('p-sl').value,type:$('p-type').value,note:$('p-note').value.trim(),from:f,to:t});$('p-note').value='';save();toast('Leave scheduled')});
+endEarly(+$('p-sl').value);const c=clash(+$('p-sl').value,f,t);if(c){toast(c);return}plans.push({id:Date.now().toString(36),sl:+$('p-sl').value,type:$('p-type').value,note:$('p-note').value.trim(),from:f,to:t});$('p-note').value='';save();toast('Leave scheduled')});
 $('tf').addEventListener('submit',e=>{e.preventDefault();if(!isA()){NA();return}const f=$('t-from').value,t=$('t-to').value||f,m=+$('t-min').value;
 if(t<f){toast('To date is before from date');return}
 if(m>roster.length){toast('Target is more than total strength ('+roster.length+').');return}
@@ -521,7 +524,7 @@ $('l-days').addEventListener('input',lvDays);$('l-from').addEventListener('chang
 $('lvf').addEventListener('submit',e=>{e.preventDefault();if(!isA()){NA();return}const sl=+$('l-sl').value,f=$('l-from').value,d=$('l-doa').value;
 if(!f||!d||d<=f){toast('Enter days or return date');return}
 const t=addD(d,-1),vi=violation(sl,f,t);if(vi){toast('Not allowed: on '+fmt(vi.d)+' only '+vi.present+' would be present, target is '+vi.min+'.');return}
-if(ovl(sl,f,t)){toast('Already has leave in these dates');return}plans.push({id:Date.now().toString(36),sl,type:$('l-type').value,note:$('l-note').value.trim(),from:f,to:t});shut($('lvd'));save();toast(nm(get(sl))+' on leave · returns '+fmt(d))});
+endEarly(sl);const c=clash(sl,f,t);if(c){toast(c);return}plans.push({id:Date.now().toString(36),sl,type:$('l-type').value,note:$('l-note').value.trim(),from:f,to:t});shut($('lvd'));save();toast(nm(get(sl))+' on leave · returns '+fmt(d))});
 $('p-days').addEventListener('input',()=>{const f=$('p-from').value,n=+$('p-days').value;if(f&&n>0){$('p-to').value=addD(f,n-1);prev()}});
 $('p-from').addEventListener('change',()=>{const f=$('p-from').value,n=+$('p-days').value;if(f&&n>0){$('p-to').value=addD(f,n-1);prev()}});
 $('p-to').addEventListener('change',()=>{const f=$('p-from').value,t=$('p-to').value;if(f&&t>=f)$('p-days').value=nd(f,t)});
