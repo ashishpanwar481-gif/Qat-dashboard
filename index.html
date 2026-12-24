@@ -163,28 +163,43 @@ dialog.sheet.so{width:min(100vw,80rem)}dialog.sheet.so.big{width:100vw}.sheet .d
 .sheet .db.two>.wide,.sheet .db.two>.mut{grid-column:1/-1}}
 dialog::backdrop{background:rgba(24,28,29,.45)}
 [hidden]{display:none!important}
+</style><style>
+.d-wrap{width:100%;max-width:560px;margin:0 auto;display:grid;gap:12px}
+.d-top{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%}
+.d-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.d-4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.d-wrap .k{padding:14px;border-radius:8px;gap:12px}.d-wrap .k.d-w{background:#10141a;padding:12px}
+.d-wrap .k b{font-size:24px}.d-wrap #kt{font-size:36px}
+.d-bar{height:8px;border-radius:9px;background:#ffb95f;overflow:hidden}.d-bar i{display:block;height:100%;width:0;background:#4edea3}
+.d-wrap .d-all{padding:12px 16px}
+.d-wrap button.d-m{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;min-height:76px;border-radius:8px}
+.d-m .material-symbols-outlined{color:#adc6ff}
+.d-c{display:grid;justify-items:center;padding:8px 2px;border:1px solid #2a2f38;border-radius:6px;background:#10141a}.d-wrap .d-c b{font-size:14px}
+.d-out{display:flex;justify-content:center;width:100%;max-width:560px;margin:0 auto;color:#ffb4ab}
 </style></head>
 <body>
 <div id="login" class="min-h-screen flex items-center justify-center p-4"><form id="lf" class="w-full max-w-sm rounded border border-light-outline-variant bg-white p-6 grid gap-4"><div class="row" style="flex-wrap:nowrap"><span class="logo"><span class="material-symbols-outlined">shield_person</span></span><div><h1>SPL QAT -9 DASHBOARD</h1><div class="mut">Sign in to continue</div></div></div><label>Email<input id="l-em" type="email" autocomplete="username" required></label><label>Password<input id="l-pw" type="password" autocomplete="current-password" required></label><div id="le" class="text-xs text-leave" role="alert"></div><button class="pri justify-center">Sign in</button></form></div>
 <div id="app" hidden>
-<header class="top"><div class="row" style="flex-wrap:nowrap"><span class="logo"><span class="material-symbols-outlined">shield_person</span></span><div><div class="row"><h1>SPL QAT -9 DASHBOARD</h1><span class="live" id="lv0">LIVE</span></div><div class="mut">Personnel nominal roll</div></div></div>
+<header class="top"><div class="row" style="flex-wrap:nowrap"><span class="logo"><span class="material-symbols-outlined">shield_person</span></span><div><div class="row"><h1>SPL QAT -9 DASHBOARD</h1><span class="live" id="lv0">LIVE</span></div><div class="mut">Personnel nominal roll</div></div></div><button aria-label="Refresh" onclick="location.reload()"><span class="material-symbols-outlined">refresh</span></button>
 </header>
 <div id="rb" hidden style="padding:8px 16px;background:#3a2a0f;color:#ffd9a0;font:500 12px/1.4 'Geist Mono',monospace;word-break:break-all"></div><main>
-<section class="kpis">
-<div class="k border-light-primary cursor-pointer hover:bg-light-surface-container-low" data-act="open" data-d="dd"><div class="kh text-light-primary"><span>Total Strength</span><span class="material-symbols-outlined">groups</span></div><div class="flex items-end justify-between gap-2"><b id="kt">38</b><span class="text-light-primary font-semibold inline-flex items-center gap-1">View all details<span class="material-symbols-outlined">arrow_forward</span></span></div></div>
-<div class="k"><div class="kh"><span>Present Strength</span><span class="b ok"><span class="material-symbols-outlined">person_check</span></span></div><div class="flex items-end justify-between gap-2"><b id="kp" class="text-present">38</b><span class="b ok" id="kpp"></span></div></div>
-<div class="k"><div class="kh"><span>On Leave</span><span class="b lv"><span class="material-symbols-outlined">event_busy</span></span></div><div class="flex items-end justify-between gap-2"><b id="kl" class="text-leave">0</b><span class="b lv" id="klp"></span></div></div>
-</section>
-<div class="row"><input id="bs" type="search" placeholder="Search name, force no, unit…" aria-label="Search personnel">
-<button data-act="open" data-d="pd"><span class="material-symbols-outlined">calendar_month</span>Leave Planner <span id="hpc" class="tag">0</span></button>
-<button data-act="open" data-d="rd"><span class="material-symbols-outlined">description</span>Daily Report</button><button data-act="open" data-d="wd"><span class="material-symbols-outlined">menu_book</span>Weekly Diary</button><button data-act="open" data-d="ld"><span class="material-symbols-outlined">assignment</span>Duty List</button><button data-act="open" data-d="rg"><span class="material-symbols-outlined">grid_on</span>Duty Register</button><button data-act="open" data-d="ps"><span class="material-symbols-outlined">fact_check</span>Parade Statement</button><button class="pri" data-act="open" data-d="dd"><span class="material-symbols-outlined">badge</span>All Persons Details</button><button data-act="logout"><span class="material-symbols-outlined">logout</span>Log out</button></div>
+<div class="d-wrap">
+<div class="k d-total"><div class="d-top"><div><div class="mut">TOTAL STRENGTH</div><b id="kt">38</b> <span class="mut">personnel</span></div><button data-act="open" data-d="dd">View all details <span class="material-symbols-outlined">arrow_forward</span></button></div>
+<div class="d-bar"><i id="kbar"></i></div>
+<div class="d-2"><div class="k d-w"><div class="d-top"><span class="mut">Present</span><span class="text-present"><span class="material-symbols-outlined">person_check</span></span></div><div class="d-top"><b id="kp" class="text-present">0</b><span class="b ok" id="kpp"></span></div></div>
+<div class="k d-w"><div class="d-top"><span class="mut">On Leave</span><span class="text-leave"><span class="material-symbols-outlined">event_busy</span></span></div><div class="d-top"><b id="kl" class="text-leave">0</b><span class="b lv" id="klp"></span></div></div></div></div>
+<button class="pri d-top d-all" data-act="open" data-d="dd"><span><span class="material-symbols-outlined">badge</span> All Persons Details</span><span class="material-symbols-outlined">arrow_forward</span></button>
+<div class="d-top mut"><span>OPERATIONS &amp; REPORTS</span><span>6 modules</span></div>
+<div class="d-2"><button class="card d-m" data-act="open" data-d="pd"><span class="d-top"><span class="material-symbols-outlined">calendar_month</span><span id="hpc" class="tag">0</span></span><b>Leave Planner</b></button><button class="card d-m" data-act="open" data-d="rd"><span class="d-top"><span class="material-symbols-outlined">description</span></span><b>Daily Report</b></button><button class="card d-m" data-act="open" data-d="wd"><span class="d-top"><span class="material-symbols-outlined">menu_book</span></span><b>Weekly Diary</b></button><button class="card d-m" data-act="open" data-d="ld"><span class="d-top"><span class="material-symbols-outlined">assignment</span></span><b>Duty List</b></button><button class="card d-m" data-act="open" data-d="rg"><span class="d-top"><span class="material-symbols-outlined">grid_on</span></span><b>Duty Register</b></button><button class="card d-m" data-act="open" data-d="ps"><span class="d-top"><span class="material-symbols-outlined">fact_check</span></span><b>Parade Statement</b></button></div>
+<div id="alerts" class="lst"></div>
+<input id="bs" type="search" hidden>
+</div>
 <section class="lst">
-<div id="alerts" class="lst"></div><div class="row" style="justify-content:space-between"><div><h2>Live Attendance Board</h2><div class="mut">Sorted by rank and seniority. Tap a button to update status.</div></div>
+<div class="row" style="justify-content:space-between"><div><h2>Live Attendance Board</h2><div class="mut">Sorted by rank and seniority. Tap a button to update status.</div></div>
 <div class="row" id="chips"></div><button data-act="allp">Mark all present</button></div>
 <div class="cols">
 <div class="col"><h3><span>Present</span><span class="b ok" id="cp">0</span></h3><div class="lst" id="pl"></div></div>
 <div class="col"><h3><span>On Leave</span><span class="b lv" id="cl">0</span></h3><div class="lst" id="ll"></div></div>
-</div></section><section class="lst"><h2>Activity log</h2><div class="lst" id="logl"></div></section></main></div>
+</div></section><section class="lst"><h2>Activity log</h2><div class="lst" id="logl"></div></section><button class="d-out" data-act="logout"><span class="material-symbols-outlined">logout</span> Log out</button></main></div>
 
 <dialog id="dd" class="sheet big so"><div class="dh"><h2>Personnel Details</h2><button data-act="bk" aria-label="Backup"><span class="material-symbols-outlined">download</span></button><button data-act="padd" aria-label="Add person"><span class="material-symbols-outlined">person_add</span></button><button data-act="imp" aria-label="Import"><span class="material-symbols-outlined">upload</span></button><button data-act="close" data-d="dd" aria-label="Close">✕</button><input type="file" id="imf" accept=".json,application/json" hidden></div>
 <div class="db fill"><div class="row" style="gap:6px"><span id="tabs" class="row" style="gap:6px"></span></div>
@@ -324,7 +339,7 @@ const meta=[p.rank||'—',p.unit||(p.name?'Attached':'—'),pr?(p.checkIn?'In '+
 return `<article class="card"><div><div class="row"><span class="tag">#${String(i).padStart(2,'0')}</span><span class="n${p.name?'':' mut'}">${esc(nm(p,i))}</span><span class="tag">${esc(p.forceNo||'—')}</span>${p.interest?`<span class="tag">${esc(p.interest)}</span>`:''}</div><div class="mut">${esc(meta)}</div></div>
 <div class="row"><button data-act="edit" data-sl="${p.sl}">Edit</button><button class="${pr?'':'pri'}" data-act="tog" data-sl="${p.sl}"><span class="material-symbols-outlined">${pr?'logout':'check_circle'}</span>${pr?'Mark on leave':'Mark present'}</button></div></article>`}
 function board(){const t=roster.length,pa=roster.filter(p=>p.status==='present'),la=roster.filter(p=>p.status!=='present'),pc=t?Math.round(pa.length/t*100):0;
-$('kt').textContent=t;$('kp').textContent=pa.length;$('kl').textContent=la.length;$('kpp').textContent=pc+'% on duty';$('klp').textContent=(100-pc)+'% away';
+$('kt').textContent=t;$('kbar').style.width=pc+'%';$('kp').textContent=pa.length;$('kl').textContent=la.length;$('kpp').textContent=pc+'% on duty';$('klp').textContent=(100-pc)+'% away';
 const f=p=>(team==='All'||cat(p)===team)&&match(p,q),fp=pa.filter(f),fl=la.filter(f);
 $('cp').textContent=fp.length;$('cl').textContent=fl.length;
 $('pl').innerHTML=fp.map((p,i)=>card(p,i+1)).join('')||'<p class="mut">No one matches this filter.</p>';
@@ -369,7 +384,8 @@ function rot(){const c0=addD(today(),-30),m={};roster.forEach(p=>m[p.sl]={n:0,la
 const rotCmp=m=>(a,b)=>m[a.sl].n-m[b.sl].n||(m[a.sl].last||'').localeCompare(m[b.sl].last||'')||rp(a.rank)-rp(b.rank)||a.sl-b.sl;
 function dlogSave(){if(!db||!can('duty'))return;const d=$('d-date').value||today();duty.picks.forEach(x=>{const p=get(x.sl),k='s'+x.sl;if(p&&p.status==='present'&&!(dlog[d]&&dlog[d][k]))db.child('dutyReg/'+d+'/'+k).set('D').catch(()=>{})})}
 function alerts(){const N=roster.filter(p=>p.name),pend=[['ame','AME'],['jdpt1','JDPT-1'],['jdpt2','JDPT-2'],['arcf','ARCF']].map(a=>a[1]+': '+N.filter(p=>!p[a[0]]).length+' pending').join(' · ');
-$('alerts').innerHTML=roster.length?`<div class="card"><div><div class="n">Training pending</div><div class="mut">${esc(pend)}</div></div></div>`:''}
+const T=[['ame','AME'],['jdpt1','JDPT-1'],['jdpt2','JDPT-2'],['arcf','ARCF']].map(a=>[a[1],N.filter(p=>!p[a[0]]).length]);
+$('alerts').innerHTML=roster.length?`<div class="k d-train"><div class="d-top"><h3>Training pending</h3><span class="mut">${T.reduce((n,x)=>n+x[1],0)} total</span></div><div class="d-4">${T.map(x=>`<div class="d-c"><span class="mut">${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div></div>`:''}
 let gd=today(),gv='day',gf='all',gs=1,gfirst=0,cm=today().slice(0,7),cd='';
 function regUI(){const dlg=$('rg');if(!dlg.open)return;const t=today(),rows0=roster.filter(p=>p.name),m=rot(),V=(d,sl)=>(dlog[d]||{})['s'+sl]||'',ds=gv==='day'?[gd]:days(addD(gd,-20),gd),lv={};
 ds.forEach(d=>lv[d]=d===t?new Set(roster.filter(p=>p.status!=='present').map(p=>p.sl)):new Set(onLeave(d)));
